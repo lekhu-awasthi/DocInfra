@@ -1,0 +1,79 @@
+<div class="h-100 d-flex flex-column overflow-hidden">
+  <!-- Toolbar -->
+  <div class="navbar navbar-expand bg-secondary-subtle border-bottom px-3 py-2">
+    <div class="container-fluid d-flex align-items-center justify-content-between">
+      <div class="d-flex align-items-center gap-3">
+        <a routerLink="/documents" class="btn btn-link text-secondary p-1">
+          <i class="bi bi-arrow-left fs-5"></i>
+        </a>
+        @if (doc()) {
+          <div class="text-truncate" style="max-width: 200px;">
+            <div class="text-light small fw-bold text-truncate">{{ doc()?.originalFileName || doc()?.fileName }}</div>
+            <div class="text-secondary smaller font-monospace" style="font-size: 10px;">{{ formatSize(doc()?.fileSize || 0) }}</div>
+          </div>
+        }
+      </div>
+
+      <div class="d-flex align-items-center gap-2">
+        <div class="btn-group btn-group-sm">
+          <button (click)="zoomOut()" class="btn btn-outline-secondary">
+            <i class="bi bi-dash"></i>
+          </button>
+          <span class="btn btn-outline-secondary disabled text-secondary border-start-0 border-end-0 px-3 font-monospace" style="min-width: 60px;">
+            {{ (zoom() * 100).toFixed(0) }}%
+          </span>
+          <button (click)="zoomIn()" class="btn btn-outline-secondary">
+            <i class="bi bi-plus"></i>
+          </button>
+        </div>
+        
+        <div class="vr mx-2 text-secondary opacity-25" style="height: 24px;"></div>
+        
+        <a [href]="contentUrl()" download class="btn btn-primary btn-sm px-3">
+          <i class="bi bi-download me-1"></i> Download
+        </a>
+      </div>
+    </div>
+  </div>
+
+  <!-- Content Area -->
+  <div class="flex-grow-1 overflow-auto bg-dark p-4 d-flex justify-content-center align-items-start">
+    @if (loading()) {
+      <div class="mt-5 text-center">
+        <div class="spinner-border text-secondary mb-3" role="status"></div>
+        <div class="text-secondary small">Loading preview...</div>
+      </div>
+    }
+
+    @if (error()) {
+      <div class="mt-5 alert alert-danger text-center" style="max-width: 400px;">
+        <i class="bi bi-exclamation-octagon display-6 mb-3 d-block"></i>
+        <p class="mb-4">{{ error() }}</p>
+        <a routerLink="/documents" class="btn btn-sm btn-outline-danger">Back to library</a>
+      </div>
+    }
+
+    @if (isPdf() && contentUrl()) {
+      <div class="premium-card shadow-lg p-0" style="width: 100%; max-width: 850px;">
+        <pdf-viewer 
+          [src]="contentUrl()" 
+          [render-text]="true" 
+          [original-size]="false"
+          [zoom]="zoom()"
+          style="display: block; width: 100%; min-height: 800px; border: 1px solid #333;"
+          (on-progress)="onProgress($event)"
+          (after-load-complete)="onLoadComplete($event)"
+          (error)="onError($event)"
+        ></pdf-viewer>
+      </div>
+    } @else if (isImage() && contentUrl()) {
+      <img 
+        [src]="contentUrl()" 
+        [style.transform]="'scale(' + zoom() + ')'"
+        class="img-fluid shadow-lg rounded transition-all origin-top"
+        (load)="loading.set(false)"
+        (error)="onError($event)"
+      >
+    }
+  </div>
+</div>

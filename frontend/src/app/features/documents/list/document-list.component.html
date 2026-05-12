@@ -1,0 +1,78 @@
+<div class="row g-4">
+  <div class="col-12 d-flex align-items-center justify-between">
+    <h1 class="h3 fw-bold mb-0">Documents</h1>
+    <a routerLink="/documents/upload" class="btn btn-primary px-4">
+      Add New
+    </a>
+  </div>
+
+  @if (loading()) {
+    <div class="col-12 text-center py-5">
+      <div class="spinner-border text-light mb-3" role="status"></div>
+      <p class="text-secondary">Loading documents...</p>
+    </div>
+  }
+
+  @if (error()) {
+    <div class="col-12">
+      <div class="alert alert-danger d-flex align-items-center gap-3">
+        <i class="bi bi-exclamation-triangle-fill"></i>
+        <div>
+          {{ error() }}
+          <button (click)="load()" class="btn btn-link text-danger p-0 ms-3">Retry</button>
+        </div>
+      </div>
+    </div>
+  }
+
+  @if (!loading() && !error() && documents().length === 0) {
+    <div class="col-12">
+      <div class="premium-card text-center py-5">
+        <i class="bi bi-folder2-open display-4 text-secondary mb-3"></i>
+        <p class="text-secondary mb-4">No documents found.</p>
+        <a routerLink="/documents/upload" class="btn btn-outline-light">Upload your first document</a>
+      </div>
+    </div>
+  }
+
+  @if (!loading() && !error() && documents().length > 0) {
+    <div class="col-12">
+      <div class="premium-card overflow-hidden">
+        <div class="table-responsive">
+          <table class="table table-hover align-middle mb-0">
+            <thead>
+              <tr class="text-secondary small text-uppercase">
+                <th class="px-4 py-3">Name</th>
+                <th class="px-4 py-3">Type</th>
+                <th class="px-4 py-3">Size</th>
+                <th class="px-4 py-3">Date</th>
+                <th class="px-4 py-3 text-end">Action</th>
+              </tr>
+            </thead>
+            <tbody>
+              @for (doc of documents(); track doc.id) {
+                <tr class="cursor-pointer" [routerLink]="['/documents', doc.id, 'view']">
+                  <td class="px-4 py-3">
+                    <div class="d-flex align-items-center gap-2">
+                      <i class="bi bi-file-earmark-fill text-secondary"></i>
+                      <span class="text-light">{{ doc.originalFileName || doc.fileName }}</span>
+                    </div>
+                  </td>
+                  <td class="px-4 py-3 text-secondary small">{{ mimeShort(doc.mimeType) }}</td>
+                  <td class="px-4 py-3 text-secondary small font-monospace">{{ formatSize(doc.fileSize) }}</td>
+                  <td class="px-4 py-3 text-secondary small">{{ doc.uploadedAt | date:'MMM d, y' }}</td>
+                  <td class="px-4 py-3 text-end">
+                    <button class="btn btn-sm btn-link text-danger p-0 me-3" (click)="deleteDocument(doc.id); $event.stopPropagation()">
+                      <i class="bi bi-trash"></i>
+                    </button>
+                    <i class="bi bi-chevron-right text-secondary small"></i>
+                  </td>
+                </tr>
+              }
+            </tbody>
+          </table>
+        </div>
+      </div>
+    </div>
+  }
+</div>
