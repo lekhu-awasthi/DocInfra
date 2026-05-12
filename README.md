@@ -8,8 +8,6 @@ A production-ready document storage, retrieval, and viewing infrastructure built
 - **Backend**: ASP.NET Core 10, Entity Framework Core 10, Clean Architecture
 - **Database**: SQL Server
 
-For a detailed walkthrough on how to build this from scratch, see [development.md](./development.md).
-
 ## Key Features
 
 - **Binary Storage**: Documents are stored as `VARBINARY(MAX)` in SQL Server.
