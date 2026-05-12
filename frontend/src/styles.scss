@@ -1,1 +1,83 @@
 /* You can add global styles to this file, and also import other style files */
+@import "bootstrap/dist/css/bootstrap.min.css";
+@import "bootstrap-icons/font/bootstrap-icons.css";
+:root{
+    --primary-bg: #020617;
+    --secondary-bg: #0f172a;
+    --border-color: #1e293b;
+    --text-primary: #f8fafc;
+    --text-secondary: #94a3b8;
+    --accent-white: #ffffff;
+}
+body{
+    background-color: var(--primary-bg);
+    color: var(--text-primary);
+    font-family: 'Roboto', sans-serif;
+    min-h-screen: 100vh;
+    -webkit-font-smoothing: antialiased;
+}
+/* Custom Scrollbar */
+::-webkit-scrollbar {
+  width: 8px;
+  height: 8px;
+}
+::-webkit-scrollbar-track {
+  background: var(--primary-bg);
+}
+::-webkit-scrollbar-thumb {
+  background: var(--border-color);
+  border-radius: 4px;
+}
+::-webkit-scrollbar-thumb:hover {
+  background: var(--text-secondary);
+}
+
+/* Premium Card Style */
+.premium-card {
+  background: var(--secondary-bg);
+  border: 1px solid var(--border-color);
+  border-radius: 12px;
+  box-shadow: 0 4px 6px -1px rgba(0, 0, 0, 0.1), 0 2px 4px -1px rgba(0, 0, 0, 0.06);
+}
+
+/* Animations */
+@keyframes fadeIn {
+  from { opacity: 0; transform: translateY(10px); }
+  to { opacity: 1; transform: translateY(0); }
+}
+
+.animate-in {
+  animation: fadeIn 0.4s ease-out forwards;
+}
+
+/* Bootstrap Overrides for Dark Theme */
+.navbar {
+  background-color: rgba(2, 6, 23, 0.8) !important;
+  backdrop-filter: blur(12px);
+  border-bottom: 1px solid var(--border-color);
+}
+
+.table {
+  --bs-table-bg: transparent;
+  --bs-table-border-color: var(--border-color);
+  --bs-table-color: var(--text-primary);
+  --bs-table-hover-bg: rgba(255, 255, 255, 0.03);
+}
+
+.btn-primary {
+  --bs-btn-bg: var(--accent-white);
+  --bs-btn-border-color: var(--accent-white);
+  --bs-btn-color: var(--primary-bg);
+  --bs-btn-hover-bg: #e2e8f0;
+  --bs-btn-hover-border-color: #e2e8f0;
+  --bs-btn-active-bg: #cbd5e1;
+  font-weight: 600;
+  border-radius: 8px;
+}
+
+.btn-outline-secondary {
+  --bs-btn-border-color: var(--border-color);
+  --bs-btn-color: var(--text-secondary);
+  --bs-btn-hover-bg: var(--border-color);
+  --bs-btn-hover-color: var(--text-primary);
+}
