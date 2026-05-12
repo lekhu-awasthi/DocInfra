@@ -32,7 +32,7 @@ namespace DocInfra.Infrastructure.Storage
         {
             return await _db.Documents.AsNoTracking().AnyAsync(d => d.Md5Hash == md5Hash.ToLowerInvariant() && !d.IsDeleted, cancellation);
         }
-        public async Task<IReadOnlyList<DocumentDto>> GetAllMetaDataAsync(CancellationToken cancellation = default)
+        public async Task<IReadOnlyList<DocumentDto>> GetAllMetadataAsync(CancellationToken cancellation = default)
         {
             return await _db.Documents.AsNoTracking()
                 .Where(d => !d.IsDeleted)
@@ -46,7 +46,7 @@ namespace DocInfra.Infrastructure.Storage
                     d.FileSize,
                     d.UploadedAt)).ToListAsync(cancellation);
         }
-        public async Task<DocumentDto?> GetMetaDataAsync(Guid id, CancellationToken cancellation = default)
+        public async Task<DocumentDto?> GetMetadataAsync(Guid id, CancellationToken cancellation = default)
         {
             return await _db.Documents
                 .AsNoTracking()
