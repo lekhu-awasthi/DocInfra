@@ -1,0 +1,6 @@
+@DocInfra.Api_HostAddress = http://localhost:5170
+
+GET {{DocInfra.Api_HostAddress}}/weatherforecast/
+Accept: application/json
+
+###

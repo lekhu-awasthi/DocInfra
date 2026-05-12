@@ -1,0 +1,8 @@
+<Solution>
+    <Folder Name="/src/">
+        <Project Path="src/DocInfra.Api/DocInfra.Api.csproj"/>
+        <Project Path="src/DocInfra.Application/DocInfra.Application.csproj"/>
+        <Project Path="src/DocInfra.Domain/DocInfra.Domain.csproj"/>
+        <Project Path="src/DocInfra.Infrastructure/DocInfra.Infrastructure.csproj"/>
+    </Folder>
+</Solution>
