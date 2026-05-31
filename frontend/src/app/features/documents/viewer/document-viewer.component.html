@@ -26,9 +26,9 @@
             <i class="bi bi-plus"></i>
           </button>
         </div>
-        
+
         <div class="vr mx-2 text-secondary opacity-25" style="height: 24px;"></div>
-        
+
         <a [href]="contentUrl()" download class="btn btn-primary btn-sm px-3">
           <i class="bi bi-download me-1"></i> Download
         </a>
@@ -36,44 +36,92 @@
     </div>
   </div>
 
-  <!-- Content Area -->
-  <div class="flex-grow-1 overflow-auto bg-dark p-4 d-flex justify-content-center align-items-start">
-    @if (loading()) {
-      <div class="mt-5 text-center">
-        <div class="spinner-border text-secondary mb-3" role="status"></div>
-        <div class="text-secondary small">Loading preview...</div>
+  <!-- Two-panel content area -->
+  <div class="flex-grow-1 d-flex overflow-hidden">
+
+    <!-- Left sidebar: Clinical Index (PDF only, after load) -->
+    @if (isPdf() && contentUrl() && !loading() && !error()) {
+      <div class="overflow-auto flex-shrink-0" style="width: 280px; background: #ffffff; border-right: 1px solid #e5e7eb;">
+        <div style="padding: 14px 16px 10px; border-bottom: 1px solid #e5e7eb;">
+          <p style="font-size: 0.65rem; font-weight: 700; letter-spacing: 0.1em; color: #6b7280; text-transform: uppercase; margin: 0;">Clinical Index</p>
+        </div>
+
+        @for (entry of indexEntries(); track entry.index || $index) {
+          <div
+            class="sidebar-tab"
+            [class.active]="selectedEntry()?.index === entry.index"
+            (click)="onCategorySelect(entry)"
+          >
+            <div class="d-flex align-items-center gap-2">
+              <span
+                style="width: 7px; height: 7px; border-radius: 50%; flex-shrink: 0;"
+                [style.background-color]="selectedEntry()?.index === entry.index ? '#2563eb' : '#d1d5db'"
+              ></span>
+              <span class="tab-label" style="font-size: 0.875rem; color: #374151;">{{ entry.category || 'Block ' + entry.index }}</span>
+              <span style="margin-left: auto; font-size: 0.68rem; color: #9ca3af; flex-shrink: 0;">p.{{ entry.pageNumber }}</span>
+            </div>
+          </div>
+        }
+
+        @if (selectedEntry()) {
+          <div style="padding: 12px; border-top: 1px solid #e5e7eb; margin-top: 4px;">
+            <p style="font-size: 0.65rem; font-weight: 700; letter-spacing: 0.1em; color: #6b7280; text-transform: uppercase; margin-bottom: 8px;">Excerpt</p>
+            <div class="text-preview">{{ selectedEntry()?.text }}</div>
+          </div>
+        }
       </div>
     }
 
-    @if (error()) {
-      <div class="mt-5 alert alert-danger text-center" style="max-width: 400px;">
-        <i class="bi bi-exclamation-octagon display-6 mb-3 d-block"></i>
-        <p class="mb-4">{{ error() }}</p>
-        <a routerLink="/documents" class="btn btn-sm btn-outline-danger">Back to library</a>
-      </div>
-    }
+    <!-- Right panel: PDF / Image viewer -->
+    <div class="flex-grow-1 overflow-auto bg-dark p-4 d-flex justify-content-center align-items-start">
+      @if (loading()) {
+        <div class="mt-5 text-center">
+          <div class="spinner-border text-secondary mb-3" role="status"></div>
+          <div class="text-secondary small">Loading preview...</div>
+        </div>
+      }
 
-    @if (isPdf() && contentUrl()) {
-      <div class="premium-card shadow-lg p-0" style="width: 100%; max-width: 850px;">
-        <pdf-viewer 
-          [src]="contentUrl()" 
-          [render-text]="true" 
-          [original-size]="false"
-          [zoom]="zoom()"
-          style="display: block; width: 100%; min-height: 800px; border: 1px solid #333;"
-          (on-progress)="onProgress($event)"
-          (after-load-complete)="onLoadComplete($event)"
+      @if (error()) {
+        <div class="mt-5 alert alert-danger text-center" style="max-width: 400px;">
+          <i class="bi bi-exclamation-octagon display-6 mb-3 d-block"></i>
+          <p class="mb-4">{{ error() }}</p>
+          <a routerLink="/documents" class="btn btn-sm btn-outline-danger">Back to library</a>
+        </div>
+      }
+
+      @if (isPdf() && contentUrl()) {
+        <div
+          class="premium-card shadow-lg p-0 position-relative"
+          #pdfViewerContainer
+          style="width: 100%; max-width: 850px;"
+        >
+          <pdf-viewer
+            [src]="contentUrl()"
+            [render-text]="true"
+            [original-size]="false"
+            [zoom]="zoom()"
+            [page]="currentPage()"
+            [show-all]="false"
+            style="display: block; width: 100%; min-height: 800px; border: 1px solid #333;"
+            (on-progress)="onProgress($event)"
+            (after-load-complete)="onLoadComplete($event)"
+            (page-rendered)="onPageRendered()"
+            (error)="onError($event)"
+          ></pdf-viewer>
+          <canvas
+            #overlayCanvas
+            style="position: absolute; top: 0; left: 0; pointer-events: none; z-index: 10;"
+          ></canvas>
+        </div>
+      } @else if (isImage() && contentUrl()) {
+        <img
+          [src]="contentUrl()"
+          [style.transform]="'scale(' + zoom() + ')'"
+          class="img-fluid shadow-lg rounded transition-all origin-top"
+          (load)="loading.set(false)"
           (error)="onError($event)"
-        ></pdf-viewer>
-      </div>
-    } @else if (isImage() && contentUrl()) {
-      <img 
-        [src]="contentUrl()" 
-        [style.transform]="'scale(' + zoom() + ')'"
-        class="img-fluid shadow-lg rounded transition-all origin-top"
-        (load)="loading.set(false)"
-        (error)="onError($event)"
-      >
-    }
+        >
+      }
+    </div>
   </div>
 </div>
