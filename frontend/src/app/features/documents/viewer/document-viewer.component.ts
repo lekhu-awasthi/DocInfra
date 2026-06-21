@@ -61,10 +61,7 @@ export class DocumentViewerComponent implements OnInit, OnDestroy {
   selectedEntry = signal<IndexEntry | null>(null);
 
   allOcrEntries = signal<IndexEntry[]>([]);
-  indexEntries = computed(() => {
-    const page = this.currentPage();
-    return this.allOcrEntries().filter(entry => entry.pageNumber === page);
-  });
+  indexEntries = computed(() => this.allOcrEntries());
 
   private objectUrl: string | null = null;
 
